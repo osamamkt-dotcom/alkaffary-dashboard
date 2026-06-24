@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الأداء — سجاد القفاري</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --ink:#241c16;--paper:#f6f0e4;--paper2:#fbf7ee;--line:#e0d5c0;
+  --indigo:#23314f;--indigo2:#33476e;--madder:#b23a2e;--madder-soft:#d9695b;
+  --saffron:#c8972f;--teal:#2f6b5e;--muted:#8a7d68;
+  --card-sh:0 1px 0 #fff inset,0 2px 14px rgba(36,28,22,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Tajawal',sans-serif;line-height:1.6;min-height:100vh}
+h1,h2,h3{font-family:'Cairo',sans-serif}
+.kilim{height:10px;width:100%;background:repeating-linear-gradient(45deg,var(--madder) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,var(--saffron) 0 6px,transparent 6px 12px),var(--indigo)}
+header{background:var(--indigo);color:var(--paper2)}
+.hdr-inner{max-width:1400px;margin:0 auto;padding:22px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.eyebrow{letter-spacing:3px;font-size:10px;color:var(--saffron);font-weight:700;margin-bottom:5px}
+header h1{font-size:clamp(18px,3vw,30px);font-weight:900}
+header p{color:#cdd6e6;font-size:12px;margin-top:4px}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badge-live{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:3px 10px;border-radius:20px;font-size:11px;color:#cdd6e6}
+.dot-live{width:6px;height:6px;border-radius:50%;background:#6fae8c;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.btn{padding:7px 16px;border-radius:8px;border:none;font-family:'Cairo';font-weight:700;font-size:13px;cursor:pointer}
+.btn-ref{background:var(--saffron);color:var(--indigo)}.btn-ref:hover{opacity:.88}
+.last-upd{font-size:10px;color:#8a9bc2}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
+.filter-bar{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:18px 0 16px}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flbl{font-size:11px;color:var(--muted);font-weight:700;flex:none}
+.drange{display:flex;align-items:center;gap:6px;padding-left:12px;border-left:1px solid var(--line);margin-left:4px}
+.drange label{font-size:11px;color:var(--muted)}
+.drange input[type=date]{border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-family:'Tajawal';font-size:12px;background:#fff;color:var(--ink);cursor:pointer}
+.qbtns{display:flex;gap:4px;flex-wrap:wrap}
+.qbtn{padding:4px 11px;border-radius:20px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:11px;font-family:'Tajawal';color:var(--ink);transition:.15s}
+.qbtn:hover,.qbtn.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.sec{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-n{font-family:'Cairo';font-weight:900;color:var(--madder);font-size:13px;border:2px solid var(--madder);border-radius:6px;width:28px;height:28px;display:grid;place-items:center;flex:none}
+.sec-h h2{font-size:18px;font-weight:700}
+.sec-h .sub{color:var(--muted);font-size:12px;margin-right:auto}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--card-sh)}
+.kpi .lbl{font-size:11px;color:var(--muted);font-weight:600}
+.kpi .val{font-family:'Cairo';font-weight:900;font-size:22px;color:var(--indigo);line-height:1.1;margin-top:3px}
+.kpi .unit{font-size:12px;color:var(--muted);font-weight:400}
+.kpi .sub{font-size:11px;margin-top:4px;color:var(--teal);font-weight:600}
+.kpi.red .val{color:var(--madder)}.kpi.grn .val{color:var(--teal)}.kpi.saf .val{color:var(--saffron)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g31{grid-template-columns:2fr 1fr}.g13{grid-template-columns:1fr 2fr}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;box-shadow:var(--card-sh)}
+.card h3{font-size:14px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--saffron);flex:none}
+.hint{font-size:11px;color:var(--muted);margin-bottom:10px}
+.ch{position:relative}.ch-md{height:240px}.ch-lg{height:300px}.ch-sm{height:190px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:'Cairo';font-weight:700;color:var(--muted);font-size:11px;background:var(--paper);position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#fff}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.pi-cls{background:#efe2c4;color:#7a5010}.pi-mod{background:#dde9e5;color:#1f4d42}.pi-un{background:#eee4dc;color:#5a4a3a}
+.tbl-wr{overflow-x:auto;max-height:300px;overflow-y:auto}
+.bar-mini{display:inline-block;background:#e8e0d0;border-radius:3px;height:6px;vertical-align:middle}
+.bar-fill{display:inline-block;background:var(--saffron);border-radius:3px;height:6px}
+.src-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.status-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.status-item .sv{font-family:'Cairo';font-weight:900;font-size:20px;color:var(--indigo)}
+.status-item .sl{font-size:11px;color:var(--muted)}
+#overlay{position:fixed;inset:0;background:rgba(246,240,228,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px}
+.spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--indigo);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-txt{font-family:'Cairo';font-weight:700;color:var(--indigo);font-size:15px}
+.load-sub{font-size:12px;color:var(--muted)}
+.data-sources{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ds{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:#fff}
+.ds.ok{border-color:#2f6b5e;color:#2f6b5e}.ds.err{border-color:var(--madder);color:var(--madder)}.ds.loading{border-color:var(--saffron);color:var(--saffron)}
+.roas-hero{background:var(--indigo);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.roas-hero .rh-lbl{color:#aebbd2;font-size:12px}
+.roas-hero .rh-val{color:#fff;font-size:18px;font-weight:900;font-family:'Cairo'}
+.roas-badge{background:var(--saffron);color:var(--indigo);padding:5px 16px;border-radius:20px;font-weight:900;font-size:16px;font-family:'Cairo'}
+.utm-note{font-size:11px;margin-bottom:8px}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g3,.g31,.g13{grid-template-columns:1fr}.drange{border:0;padding:0;margin:0}}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div class="spinner"></div>
+  <div class="load-txt">جاري تحميل البيانات...</div>
+  <div class="load-sub" id="load-sub">يتصل بـ Google Sheets</div>
+</div>
+
+<div class="kilim"></div>
+<header>
+  <div class="hdr-inner">
+    <div>
+      <div class="eyebrow">سجاد القفاري · لوحة الأداء الشاملة</div>
+      <h1>داشبورد المبيعات والتسويق</h1>
+      <p>بيانات مباشرة من Google Sheets · يتحدث تلقائياً كل 30 دقيقة</p>
+    </div>
+    <div class="hdr-right">
+      <div class="badge-live"><span class="dot-live"></span>مباشر</div>
+      <button class="btn btn-ref" onclick="initDashboard()">🔄 تحديث</button>
+      <div class="last-upd" id="lastUpd">—</div>
+    </div>
+  </div>
+</header>
+<div class="kilim"></div>
+
+<div class="wrap">
+
+  <div class="filter-bar">
+    <div class="filter-row">
+      <span class="flbl">الفترة:</span>
+      <div class="drange">
+        <label>من</label><input type="date" id="dFrom" onchange="onDateChange()">
+        <label>إلى</label><input type="date" id="dTo" onchange="onDateChange()">
+      </div>
+      <div class="qbtns" id="qbtns"></div>
+    </div>
+  </div>
+
+  <div class="data-sources" id="dataSources"></div>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">١</span><h2>المؤشرات الرئيسية</h2><span class="sub" id="kpiPeriod"></span></div>
+    <div class="kpis" id="kpis">
+      <div class="kpi"><div class="lbl">إجمالي الطلبات</div><div class="val">—</div></div>
+      <div class="kpi red"><div class="lbl">صافي المبيعات</div><div class="val">—</div></div>
+      <div class="kpi"><div class="lbl">متوسط الطلب</div><div class="val">—</div></div>
+      <div class="kpi"><div class="lbl">الخصومات</div><div class="val">—</div></div>
+      <div class="kpi saf"><div class="lbl">إجمالي الصرف الإعلاني</div><div class="val">—</div></div>
+      <div class="kpi grn"><div class="lbl">Blended ROAS</div><div class="val">—</div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٢</span><h2>اتجاه المبيعات اليومي</h2></div>
+    <div class="card">
+      <h3><span class="dot"></span>المبيعات اليومية (ر.س) ومجموع الطلبات</h3>
+      <p class="hint">الأعمدة = صافي المبيعات · الخط = عدد الطلبات</p>
+      <div class="ch ch-lg"><canvas id="cTrend"></canvas></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٣</span><h2>أداء الإعلانات والـ ROAS</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="dot"></span>ROAS الفعلي من سله لكل منصة</h3>
+        <p class="hint utm-note" id="utmNote">⚠️ لا يوجد UTM — يُعرض Blended ROAS</p>
+        <div class="roas-hero" id="roasHero">
+          <div><div class="rh-lbl">إجمالي الصرف</div><div class="rh-val" id="totalSpend">—</div></div>
+          <div class="roas-badge" id="blendedRoas">ROAS —x</div>
+        </div>
+        <div class="tbl-wr"><table id="tRoas">
+          <thead><tr><th>المنصة</th><th>الصرف (ر.س)</th><th>مبيعات سله</th><th>ROAS</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>مقارنة الصرف الإعلاني</h3>
+        <p class="hint">توزيع الإنفاق على المنصات</p>
+        <div class="ch ch-md"><canvas id="cRoas"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٤</span><h2>أكثر المنتجات مبيعاً</h2></div>
+    <div class="grid g31">
+      <div class="card">
+        <h3><span class="dot"></span>أعلى 15 منتجاً</h3>
+        <p class="hint">حسب عدد القطع المباعة</p>
+        <div class="tbl-wr"><table id="tProds">
+          <thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>المنشأ</th><th>المقاس</th><th>النوع</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>توزيع حسب بلد المنشأ</h3>
+        <p class="hint"></p>
+        <div class="ch ch-sm"><canvas id="cOrigin"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٥</span><h2>تصنيف المبيعات</h2></div>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="dot"></span>حسب نوع السجادة</h3>
+        <div class="ch ch-sm"><canvas id="cType"></canvas></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>طرق الدفع</h3>
+        <div class="ch ch-sm"><canvas id="cPay"></canvas></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>حالات الطلبات</h3>
+        <div class="ch ch-sm"><canvas id="cStatus"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٦</span><h2>الجغرافيا والكوبونات</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="dot"></span>أعلى المدن إيراداً</h3>
+        <p class="hint"></p>
+        <div class="tbl-wr"><table id="tCities">
+          <thead><tr><th>المدينة</th><th>الطلبات</th><th>نسبة</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>كوبونات الخصم</h3>
+        <p class="hint"></p>
+        <div class="tbl-wr"><table id="tCoupons">
+          <thead><tr><th>الكوبون</th><th>مرات الاستخدام</th><th>إجمالي الخصم</th><th>%</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">٧</span><h2>مقارنة 2025 vs هدف 2026</h2></div>
+    <div class="card">
+      <h3><span class="dot"></span>الأداء الشهري — مبيعات 2025 مقابل هدف 2026</h3>
+      <p class="hint">يُظهر الفجوة المطلوب تحقيقها كل شهر</p>
+      <div class="ch ch-lg"><canvas id="cTarget"></canvas></div>
+    </div>
+  </section>
+
+  <footer>
+    لوحة أداء سجاد القفاري · مبنية على Google Sheets · <span id="ftNote"></span>
+  </footer>
+</div>
+<div class="kilim"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  الإعدادات — Sheet ID & GIDs
+// ═══════════════════════════════════════════════════════════════
+const SHEET_ID = '1--kvZLf_vBwAYKqGP7rcsYSx43fkHGQC_NKD-e9vynU';
+const GID = {
+  SALLA_ORDERS: 90936230,
+  SALA_TOTAL:   773909236,
+  CATEGORY:     879985393,
+  SNAP:         1237220328,
+  META:         390605355,
+  TIKTOK:       183328477,
+  GOOGLE:       327810522,
+};
+const csvUrl = gid => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
+
+// ═══════════════════════════════════════════════════════════════
+//  ثوابت
+// ═══════════════════════════════════════════════════════════════
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const C = { ind:'#23314f', ind2:'#33476e', mad:'#b23a2e', saf:'#c8972f', teal:'#2f6b5e', line:'#e0d5c0', muted:'#8a7d68' };
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = (a,t) => t>0 ? ((a/t)*100).toFixed(1)+'%' : '—';
+
+const UTM_MAP = {
+  snapchat:'سناب شات', snap:'سناب شات',
+  facebook:'ميتا', meta:'ميتا', instagram:'ميتا', fb:'ميتا',
+  tiktok:'تيك توك', tik_tok:'تيك توك',
+  google:'جوجل', cpc:'جوجل', google_ads:'جوجل',
+};
+const AD_NAMES = ['سناب شات','ميتا','تيك توك','جوجل'];
+
+// ═══════════════════════════════════════════════════════════════
+//  حالة التطبيق
+// ═══════════════════════════════════════════════════════════════
+let STATE = {
+  orders: [], catMap: {}, adSpend: {},
+  targetRows: [], filtered: [],
+  dateFrom: null, dateTo: null,
+  charts: {}, sources: {},
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  تحميل البيانات
+// ═══════════════════════════════════════════════════════════════
+async function fetchCSV(url) {
+  return new Promise((res, rej) => {
+    Papa.parse(url, {
+      download: true, header: true, skipEmptyLines: true,
+      complete: r => res(r.data),
+      error: e => rej(e),
+    });
+  });
+}
+
+function setSource(key, status) {
+  STATE.sources[key] = status;
+  const el = document.getElementById('dataSources');
+  const labels = {
+    orders: 'Salla Orders', total: 'sala total',
+    cat: 'Category', snap: 'Snap', meta: 'Meta', tiktok: 'TikTok', google: 'Google', target: 'Target'
+  };
+  el.innerHTML = Object.entries(STATE.sources).map(([k,s]) =>
+    `<span class="ds ${s}">${labels[k]||k} ${s==='ok'?'✅':s==='err'?'❌':'⏳'}</span>`
+  ).join('');
+}
+
+// ─ كشف الأعمدة تلقائياً بالاسم ─
+function detectCols(headers) {
+  const H = headers.map(h => String(h||'').trim());
+  const find = (...keys) => { for(const k of keys){ const i=H.findIndex(h=>h.includes(k)); if(i!==-1)return i; } return -1; };
+  return {
+    ID:      find('رقم الطلب','order_id'),
+    DATE:    find('تاريخ الطلب','تاريخ','date','created'),
+    STATUS:  find('تم التنفيذ','حالة الطلب','status'),
+    CITY:    find('المدينة','city'),
+    CART:    find('مجموع السلة','إجمالي الطلب','total','amount','قيمة'),
+    DISC:    find('الخصم','discount','خصم'),
+    PAY:     find('طريقة الدفع','payment'),
+    SKU:     find('SKU','رمز المنتج','sku'),
+    COUPON:  find('رمز الكوبون','coupon','كوبون'),
+    USRC:    find('utm_source'),
+    UMED:    find('utm_medium'),
+    UCAMP:   find('utm_campaign'),
+  };
+}
+
+// ─ تحويل صف → كائن طلب موحد ─
+function parseOrder(row, cols) {
+  const get = i => i!==-1 && row[i] !== undefined ? String(row[i]||'').trim() : '';
+  const num = i => parseFloat(get(i).replace(/[$,]/g,'')) || 0;
+
+  const dateRaw = get(cols.DATE);
+  let date = null;
+  if (dateRaw) {
+    // أشكال: "2026-06-23 7:18" أو "2026-06-23" أو "4/1/2026"
+    if (dateRaw.match(/^\d{4}-\d{2}-\d{2}/)) {
+      date = new Date(dateRaw.substring(0,10));
+    } else if (dateRaw.match(/^\d{1,2}\/\d{1,2}\/\d{4}/)) {
+      const [m,d,y] = dateRaw.split('/');
+      date = new Date(+y, +m-1, +d);
+    }
+  }
+
+  const cart = num(cols.CART);
+  const disc = num(cols.DISC);
+  return {
+    id:      get(cols.ID),
+    date,
+    status:  get(cols.STATUS) || 'غير محدد',
+    city:    get(cols.CITY)   || 'غير محدد',
+    cart, disc,
+    net:     cart - disc,
+    payment: get(cols.PAY)    || 'غير محدد',
+    sku:     get(cols.SKU),
+    coupon:  get(cols.COUPON),
+    utm:     (get(cols.USRC)+' '+get(cols.UMED)+' '+get(cols.UCAMP)).toLowerCase().trim(),
+  };
+}
+
+async function initDashboard() {
+  document.getElementById('overlay').style.display = 'flex';
+  setLoadSub('يتصل بـ Google Sheets...');
+
+  STATE.orders = [];
+  STATE.catMap = {};
+  STATE.adSpend = {};
+  STATE.sources = {};
+
+  // تحميل الطلبات أولاً (سريع)
+  setLoadSub('تحميل Salla Orders...');
+  setSource('orders','loading');
+  try {
+    const rows = await fetchCSV(csvUrl(GID.SALLA_ORDERS));
+    const cols = detectCols(Object.keys(rows[0]||{}));
+    const parsed = rows.map(r=>parseOrder(Object.values(r), cols)).filter(o=>o.date&&o.net>=0);
+    STATE.orders = parsed;
+    setSource('orders','ok');
+  } catch(e) { setSource('orders','err'); console.error('Salla Orders failed',e); }
+
+  // sala total في الخلفية
+  setSource('total','loading');
+  fetchCSV(csvUrl(GID.SALA_TOTAL)).then(rows => {
+    const cols = detectCols(Object.keys(rows[0]||{}));
+    const parsed = rows.map(r=>parseOrder(Object.values(r), cols)).filter(o=>o.date&&o.net>=0);
+    // دمج — Salla Orders أحدث، sala total أقدم
+    const existIds = new Set(STATE.orders.map(o=>o.id));
+    const newOnes = parsed.filter(o => !o.id || !existIds.has(o.id));
+    STATE.orders = [...STATE.orders, ...newOnes].sort((a,b)=>a.date-b.date);
+    setSource('total','ok');
+    applyFilterAndRender();
+  }).catch(() => setSource('total','err'));
+
+  // Category في الخلفية
+  setSource('cat','loading');
+  fetchCSV(csvUrl(GID.CATEGORY)).then(rows => {
+    const map = {};
+    rows.forEach(r => {
+      const vals = Object.values(r);
+      const sku = String(vals[6]||'').trim();
+      if (!sku) return;
+      map[sku] = {
+        ar:     String(vals[11]||'').trim(),
+        en:     String(vals[12]||'').trim(),
+        size:   String(vals[13]||'').trim(),
+        origin: String(vals[16]||'').trim(),
+        type:   String(vals[17]||'').trim()||'غير محدد',
+      };
+    });
+    STATE.catMap = map;
+    setSource('cat','ok');
+    applyFilterAndRender();
+  }).catch(() => setSource('cat','err'));
+
+  // شيتات الإعلانات
+  const adSheets = [
+    { key:'snap', name:'سناب شات', gid:GID.SNAP,   spendCol:5 },
+    { key:'meta', name:'ميتا',     gid:GID.META,   spendCol:4 },
+    { key:'tiktok',name:'تيك توك', gid:GID.TIKTOK, spendCol:1 },
+    { key:'google',name:'جوجل',    gid:GID.GOOGLE, spendCol:1 },
+  ];
+  STATE.adSpend = {};
+  adSheets.forEach(ad => {
+    setSource(ad.key,'loading');
+    fetchCSV(csvUrl(ad.gid)).then(rows => {
+      const daily = {};
+      rows.forEach(r => {
+        const vals = Object.values(r);
+        const dateRaw = String(vals[0]||'').trim();
+        if (!dateRaw) return;
+        let date = null;
+        if (dateRaw.match(/^\d{1,2}\/\d{1,2}\/\d{4}/)) {
+          const [m,d,y] = dateRaw.split('/'); date = new Date(+y,+m-1,+d);
+        }
+        if (!date) return;
+        const key = date.toISOString().slice(0,10);
+        const spend = parseFloat(String(vals[ad.spendCol]||'0').replace(/[$,]/g,''))||0;
+        daily[key] = (daily[key]||0) + spend;
+      });
+      STATE.adSpend[ad.name] = daily;
+      setSource(ad.key,'ok');
+      applyFilterAndRender();
+    }).catch(() => setSource(ad.key,'err'));
+  });
+
+  // Target sheet
+  setSource('target','loading');
+  fetchCSV(csvUrl(GID.SALA_TOTAL)).then(rows => {
+    // نكشف إذا كان ده شيت التارجت (فيه "Target For")
+    const headers = Object.keys(rows[0]||{}).join(' ');
+    if (headers.includes('Target') || headers.includes('هدف')) {
+      STATE.targetRows = rows;
+      setSource('target','ok');
+      renderTarget();
+    }
+  }).catch(() => setSource('target','err'));
+
+  // إعداد الفترة الافتراضية وعرض
+  setTimeout(() => {
+    setDefaultRange();
+    applyFilterAndRender();
+    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('lastUpd').textContent = 'آخر تحديث: '+new Date().toLocaleTimeString('ar-SA');
+    buildQuickBtns();
+  }, 1500);
+
+  // تحديث تلقائي كل 30 دقيقة
+  clearInterval(window._autoRefresh);
+  window._autoRefresh = setInterval(initDashboard, 30*60*1000);
+}
+
+function setLoadSub(t) { document.getElementById('load-sub').textContent = t; }
+
+// ═══════════════════════════════════════════════════════════════
+//  الفلترة
+// ═══════════════════════════════════════════════════════════════
+function setDefaultRange() {
+  if (!STATE.orders.length) return;
+  const dates = STATE.orders.map(o=>o.date).filter(Boolean).sort((a,b)=>a-b);
+  const from = dates[0], to = dates[dates.length-1];
+  document.getElementById('dFrom').value = from.toISOString().slice(0,10);
+  document.getElementById('dTo').value   = to.toISOString().slice(0,10);
+  STATE.dateFrom = from; STATE.dateTo = to;
+  // تنشيط زر "الكل"
+  setTimeout(()=>{ const b=document.querySelector('.qbtn'); if(b)b.classList.add('on'); },200);
+}
+
+function buildQuickBtns() {
+  if (!STATE.orders.length) return;
+  const dates = STATE.orders.map(o=>o.date).filter(Boolean);
+  const years  = [...new Set(dates.map(d=>d.getFullYear()))].sort();
+  const btns = [
+    { l:'الكل',    fn:()=>applyRange(null,null) },
+    { l:'آخر 30',  fn:()=>{ const t=new Date(),f=new Date(t);f.setDate(t.getDate()-30);applyRange(f,t); }},
+    { l:'آخر 90',  fn:()=>{ const t=new Date(),f=new Date(t);f.setDate(t.getDate()-90);applyRange(f,t); }},
+    { l:'هذا الشهر', fn:()=>{ const n=new Date();applyRange(new Date(n.getFullYear(),n.getMonth(),1),n); }},
+    { l:'Q1', fn:()=>{ const y=new Date().getFullYear();applyRange(new Date(y,0,1),new Date(y,2,31)); }},
+    { l:'Q2', fn:()=>{ const y=new Date().getFullYear();applyRange(new Date(y,3,1),new Date(y,5,30)); }},
+    { l:'Q3', fn:()=>{ const y=new Date().getFullYear();applyRange(new Date(y,6,1),new Date(y,8,30)); }},
+    { l:'Q4', fn:()=>{ const y=new Date().getFullYear();applyRange(new Date(y,9,1),new Date(y,11,31)); }},
+  ];
+  document.getElementById('qbtns').innerHTML = btns.map((b,i)=>
+    `<button class="qbtn" data-i="${i}" onclick="qClick(${i})">${b.l}</button>`
+  ).join('');
+  window._qBtns = btns;
+}
+
+function qClick(i) {
+  document.querySelectorAll('.qbtn').forEach((b,j)=>b.classList.toggle('on',j===i));
+  window._qBtns[i].fn();
+}
+
+function applyRange(f, t) {
+  if(f) document.getElementById('dFrom').value = f.toISOString().slice(0,10);
+  if(t) document.getElementById('dTo').value   = t.toISOString().slice(0,10);
+  STATE.dateFrom = f; STATE.dateTo = t;
+  applyFilterAndRender();
+}
+
+function onDateChange() {
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('on'));
+  STATE.dateFrom = new Date(document.getElementById('dFrom').value);
+  STATE.dateTo   = new Date(document.getElementById('dTo').value);
+  STATE.dateTo.setHours(23,59,59);
+  applyFilterAndRender();
+}
+
+function applyFilterAndRender() {
+  const f = STATE.dateFrom, t = STATE.dateTo;
+  STATE.filtered = f && t
+    ? STATE.orders.filter(o=>o.date&&o.date>=f&&o.date<=t)
+    : [...STATE.orders];
+
+  const n = STATE.filtered.length;
+  document.getElementById('kpiPeriod').textContent = n + ' طلب في الفترة';
+
+  renderKPIs();
+  renderTrend();
+  renderRoas();
+  renderProducts();
+  renderClassification();
+  renderCities();
+  renderCoupons();
+  renderTarget();
+  document.getElementById('ftNote').textContent =
+    `إجمالي البيانات: ${STATE.orders.length.toLocaleString('en-US')} طلب`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم المؤشرات الرئيسية
+// ═══════════════════════════════════════════════════════════════
+function renderKPIs() {
+  const data = STATE.filtered;
+  const totalOrders = data.length;
+  const revenue = data.reduce((s,o)=>s+o.net,0);
+  const discounts = data.reduce((s,o)=>s+o.disc,0);
+  const aov = totalOrders ? revenue/totalOrders : 0;
+
+  // الصرف الإعلاني للفترة
+  const f = STATE.dateFrom, t = STATE.dateTo;
+  let totalSpend = 0;
+  for (const platform in STATE.adSpend) {
+    const daily = STATE.adSpend[platform];
+    Object.entries(daily).forEach(([dateStr, spend]) => {
+      const d = new Date(dateStr);
+      if (!f || !t || (d>=f && d<=t)) totalSpend += spend;
+    });
+  }
+
+  const roas = totalSpend>0 ? (revenue/totalSpend).toFixed(2) : '—';
+
+  document.getElementById('kpis').innerHTML = [
+    { lbl:'إجمالي الطلبات',      val:fmt(totalOrders),   unit:'طلب',  sub:'',                          cls:'' },
+    { lbl:'صافي المبيعات',       val:fmt(revenue),       unit:'ر.س',  sub:pct(discounts,revenue+discounts)+' خصم', cls:'red' },
+    { lbl:'متوسط الطلب (AOV)',   val:fmt(aov),           unit:'ر.س',  sub:'',                          cls:'' },
+    { lbl:'إجمالي الخصومات',     val:fmt(discounts),     unit:'ر.س',  sub:'',                          cls:'' },
+    { lbl:'إجمالي الصرف الإعلاني',val:fmt(totalSpend),  unit:'ر.س',  sub:'كل المنصات',                cls:'saf' },
+    { lbl:'Blended ROAS',        val:roas,               unit:'x',    sub:'مبيعات ÷ إنفاق',           cls:'grn' },
+  ].map(k=>`<div class="kpi ${k.cls}">
+    <div class="lbl">${k.lbl}</div>
+    <div class="val">${k.val} <span class="unit">${k.unit}</span></div>
+    ${k.sub?`<div class="sub">${k.sub}</div>`:''}
+  </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم اتجاه المبيعات
+// ═══════════════════════════════════════════════════════════════
+function renderTrend() {
+  const data = STATE.filtered;
+  if (!data.length) return;
+
+  // تجميع يومي
+  const daily = {};
+  data.forEach(o => {
+    const k = o.date.toISOString().slice(0,10);
+    if (!daily[k]) daily[k] = { rev:0, cnt:0 };
+    daily[k].rev += o.net;
+    daily[k].cnt++;
+  });
+
+  // لو أكتر من 90 يوم → تجميع أسبوعي
+  const keys = Object.keys(daily).sort();
+  let labels, revs, cnts;
+  if (keys.length > 90) {
+    const weekly = {};
+    keys.forEach(k => {
+      const d = new Date(k); d.setDate(d.getDate()-d.getDay());
+      const wk = d.toISOString().slice(0,10);
+      if (!weekly[wk]) weekly[wk] = { rev:0, cnt:0 };
+      weekly[wk].rev += daily[k].rev;
+      weekly[wk].cnt += daily[k].cnt;
+    });
+    labels = Object.keys(weekly).sort().map(k=>{ const d=new Date(k); return (d.getMonth()+1)+'/'+d.getDate(); });
+    revs   = Object.values(weekly).map(w=>Math.round(w.rev));
+    cnts   = Object.values(weekly).map(w=>w.cnt);
+  } else {
+    labels = keys.map(k=>{ const d=new Date(k); return (d.getMonth()+1)+'/'+d.getDate(); });
+    revs   = keys.map(k=>Math.round(daily[k].rev));
+    cnts   = keys.map(k=>daily[k].cnt);
+  }
+
+  destroyChart('cTrend');
+  STATE.charts.cTrend = new Chart(document.getElementById('cTrend'), {
+    data: { labels, datasets: [
+      { type:'bar',  label:'المبيعات (ر.س)', data:revs, backgroundColor:C.ind+'cc', borderRadius:3, yAxisID:'y' },
+      { type:'line', label:'الطلبات',         data:cnts, borderColor:C.mad, backgroundColor:C.mad+'20', borderWidth:2.5, pointRadius:0, tension:.35, fill:true, yAxisID:'y1' },
+    ]},
+    options: { maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+      scales:{
+        y:  { grid:{color:C.line}, ticks:{callback:v=>fmt(v)}, position:'right' },
+        y1: { grid:{display:false}, position:'left' },
+      },
+      plugins:{ legend:{position:'top'} }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم ROAS
+// ═══════════════════════════════════════════════════════════════
+function renderRoas() {
+  const data = STATE.filtered;
+  const f = STATE.dateFrom, t = STATE.dateTo;
+
+  // حساب revenue by UTM
+  const revByUTM = {};
+  let utmCount = 0;
+  data.forEach(o => {
+    if (!o.utm) return;
+    for (const kw in UTM_MAP) {
+      if (o.utm.includes(kw)) {
+        const pl = UTM_MAP[kw];
+        revByUTM[pl] = (revByUTM[pl]||0) + o.net;
+        utmCount++;
+        break;
+      }
+    }
+  });
+  const hasUTM = utmCount > 0;
+
+  // حساب spend للفترة
+  const spendByPlatform = {};
+  for (const platform in STATE.adSpend) {
+    const daily = STATE.adSpend[platform];
+    let s = 0;
+    Object.entries(daily).forEach(([dateStr, spend]) => {
+      const d = new Date(dateStr);
+      if (!f || !t || (d>=f && d<=t)) s += spend;
+    });
+    spendByPlatform[platform] = s;
+  }
+
+  const totalSpend = Object.values(spendByPlatform).reduce((s,v)=>s+v,0);
+  const totalRev   = data.reduce((s,o)=>s+o.net,0);
+  const blended    = totalSpend > 0 ? (totalRev/totalSpend).toFixed(2) : '—';
+
+  document.getElementById('utmNote').textContent = hasUTM
+    ? '✅ ROAS محسوب من utm_source في سله'
+    : '⚠️ UTM غير متوفر — Blended ROAS = مبيعات ÷ إجمالي الصرف';
+  document.getElementById('utmNote').style.color = hasUTM ? C.teal : C.saf;
+  document.getElementById('totalSpend').textContent = fmt(totalSpend) + ' ر.س';
+  document.getElementById('blendedRoas').textContent = 'ROAS ' + blended + 'x';
+
+  const tbody = document.querySelector('#tRoas tbody');
+  tbody.innerHTML = AD_NAMES.map(pl => {
+    const spend   = spendByPlatform[pl] || 0;
+    const rev     = revByUTM[pl] || 0;
+    const roasVal = hasUTM && spend>0 && rev>0 ? (rev/spend).toFixed(2) : null;
+    const roasClr = roasVal ? (parseFloat(roasVal)>=3?C.teal:parseFloat(roasVal)>=1.5?C.saf:C.mad) : C.muted;
+    return `<tr>
+      <td><b>${pl}</b></td>
+      <td style="text-align:center">${spend>0?fmt(spend)+' ر.س':'—'}</td>
+      <td style="text-align:center">${rev>0?fmt(rev)+' ر.س':'—'}</td>
+      <td style="text-align:center"><b style="color:${roasClr}">${roasVal?roasVal+'x':'—'}</b></td>
+    </tr>`;
+  }).join('');
+
+  // Donut chart للصرف
+  const spendData = AD_NAMES.map(pl=>spendByPlatform[pl]||0);
+  destroyChart('cRoas');
+  STATE.charts.cRoas = new Chart(document.getElementById('cRoas'), {
+    type:'doughnut',
+    data:{ labels:AD_NAMES, datasets:[{ data:spendData, backgroundColor:[C.saf, C.mad, C.ind, C.teal], borderColor:C.paper, borderWidth:2 }] },
+    options:{ maintainAspectRatio:false, cutout:'58%', plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:8}}} }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم المنتجات
+// ═══════════════════════════════════════════════════════════════
+function renderProducts() {
+  const data = STATE.filtered;
+  const products = {};
+  data.forEach(o => {
+    if (!o.sku) return;
+    o.sku.split(',').forEach(s => {
+      const sku = s.trim(); if (!sku) return;
+      const info = STATE.catMap[sku] || { en:'', ar:sku, origin:'غير محدد', type:'غير محدد', size:'' };
+      const key  = info.en || info.ar || sku;
+      if (!products[key]) products[key] = { count:0, origin:info.origin, type:info.type, size:info.size, ar:info.ar };
+      products[key].count++;
+    });
+  });
+
+  const top = Object.entries(products).sort((a,b)=>b[1].count-a[1].count).slice(0,15);
+  const mx  = top.length ? top[0][1].count : 1;
+
+  const tbody = document.querySelector('#tProds tbody');
+  tbody.innerHTML = top.length ? top.map(([name,d],i) => {
+    const typeCls = d.type==='كلاسيك'?'pi-cls':d.type==='مودرن'?'pi-mod':'pi-un';
+    const bw = Math.round((d.count/mx)*70);
+    return `<tr>
+      <td style="color:var(--muted);font-size:11px">${i+1}</td>
+      <td><b>${name}</b>${d.ar&&d.ar!==name?`<br><small style="color:var(--muted)">${d.ar}</small>`:''}</td>
+      <td style="text-align:center">
+        <div class="bar-mini" style="width:70px"><div class="bar-fill" style="width:${bw}px"></div></div>
+        <b style="color:var(--madder);margin-right:4px">${d.count}</b>
+      </td>
+      <td style="text-align:center;font-size:11px">${d.origin||'—'}</td>
+      <td style="text-align:center;font-size:11px">${d.size||'—'}</td>
+      <td style="text-align:center"><span class="pill ${typeCls}">${d.type}</span></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">لا توجد بيانات SKU</td></tr>`;
+
+  // Origin donut
+  const origins = {};
+  data.forEach(o => {
+    if (!o.sku) return;
+    o.sku.split(',').forEach(s => {
+      const sku = s.trim(); if(!sku) return;
+      const info = STATE.catMap[sku];
+      const orig = info ? (info.origin||'غير محدد') : 'غير محدد';
+      origins[orig] = (origins[orig]||0)+1;
+    });
+  });
+  const oKeys = Object.keys(origins).sort((a,b)=>origins[b]-origins[a]);
+  destroyChart('cOrigin');
+  STATE.charts.cOrigin = new Chart(document.getElementById('cOrigin'), {
+    type:'doughnut',
+    data:{ labels:oKeys, datasets:[{ data:oKeys.map(k=>origins[k]), backgroundColor:[C.ind,C.saf,C.mad,C.teal,'#b9ad96'], borderColor:C.paper, borderWidth:2 }] },
+    options:{ maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:6,font:{size:11}}}} }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم التصنيف والدفع والحالات
+// ═══════════════════════════════════════════════════════════════
+function renderClassification() {
+  const data = STATE.filtered;
+
+  // Types
+  const types = {};
+  data.forEach(o => {
+    if (!o.sku) return;
+    o.sku.split(',').forEach(s => {
+      const sku = s.trim(); if(!sku) return;
+      const info = STATE.catMap[sku];
+      const t = info ? (info.type||'غير محدد') : 'غير محدد';
+      types[t] = (types[t]||0)+1;
+    });
+  });
+  const tKeys = Object.keys(types).sort((a,b)=>types[b]-types[a]);
+  destroyChart('cType');
+  STATE.charts.cType = new Chart(document.getElementById('cType'), {
+    type:'doughnut',
+    data:{ labels:tKeys, datasets:[{ data:tKeys.map(k=>types[k]), backgroundColor:[C.saf,'#b9ad96',C.teal], borderColor:C.paper, borderWidth:2 }] },
+    options:{ maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:6}}} }
+  });
+
+  // Payment
+  const pays = {}; data.forEach(o=>{ pays[o.payment]=(pays[o.payment]||0)+1; });
+  const pKeys = Object.keys(pays).sort((a,b)=>pays[b]-pays[a]);
+  destroyChart('cPay');
+  STATE.charts.cPay = new Chart(document.getElementById('cPay'), {
+    type:'doughnut',
+    data:{ labels:pKeys, datasets:[{ data:pKeys.map(k=>pays[k]), backgroundColor:[C.ind,C.mad,C.saf,C.teal,C.ind2,'#b9ad96','#d9695b'], borderColor:C.paper, borderWidth:2 }] },
+    options:{ maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:5,font:{size:11}}}} }
+  });
+
+  // Status
+  const stats = {}; data.forEach(o=>{ stats[o.status]=(stats[o.status]||0)+1; });
+  const sKeys = Object.keys(stats).sort((a,b)=>stats[b]-stats[a]);
+  const sColors = sKeys.map(s=>s.includes('التوصيل')?C.teal:s.includes('ملغ')?C.mad:s.includes('مسترجع')?C.saf:s.includes('انتظار')?C.ind2:'#b9ad96');
+  destroyChart('cStatus');
+  STATE.charts.cStatus = new Chart(document.getElementById('cStatus'), {
+    type:'doughnut',
+    data:{ labels:sKeys, datasets:[{ data:sKeys.map(k=>stats[k]), backgroundColor:sColors, borderColor:C.paper, borderWidth:2 }] },
+    options:{ maintainAspectRatio:false, cutout:'55%', plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:5,font:{size:11}}}} }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم المدن والكوبونات
+// ═══════════════════════════════════════════════════════════════
+function renderCities() {
+  const data = STATE.filtered;
+  const cities = {}; data.forEach(o=>{ cities[o.city]=(cities[o.city]||0)+1; });
+  const top = Object.entries(cities).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const total = Object.values(cities).reduce((s,v)=>s+v,0);
+  const mx = top.length ? top[0][1] : 1;
+  document.querySelector('#tCities tbody').innerHTML = top.map(([city,cnt]) => {
+    const bw = Math.round((cnt/mx)*60);
+    return `<tr>
+      <td><b>${city}</b></td>
+      <td style="text-align:center"><b style="color:var(--indigo)">${cnt}</b></td>
+      <td style="text-align:center">
+        <div class="bar-mini" style="width:60px"><div class="bar-fill" style="width:${bw}px"></div></div>
+        <span style="font-size:11px;color:var(--muted);margin-right:4px">${pct(cnt,total)}</span>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="3" class="empty">لا توجد بيانات</td></tr>`;
+}
+
+function renderCoupons() {
+  const data = STATE.filtered;
+  const coupons = {};
+  data.forEach(o => {
+    if (!o.coupon) return;
+    if (!coupons[o.coupon]) coupons[o.coupon] = { count:0, disc:0 };
+    coupons[o.coupon].count++;
+    coupons[o.coupon].disc += o.disc;
+  });
+  const top = Object.entries(coupons).sort((a,b)=>b[1].disc-a[1].disc).slice(0,10);
+  const totalDisc = Object.values(coupons).reduce((s,v)=>s+v.disc,0);
+  document.querySelector('#tCoupons tbody').innerHTML = top.length ? top.map(([code,d]) =>
+    `<tr>
+      <td><b>${code}</b></td>
+      <td style="text-align:center;color:var(--madder)"><b>${d.count}</b></td>
+      <td style="text-align:center;color:var(--saffron)">${fmt(d.disc)} ر.س</td>
+      <td style="text-align:center">${pct(d.disc,totalDisc)}</td>
+    </tr>`
+  ).join('') : `<tr><td colspan="4" class="empty">لا توجد كوبونات</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  رسم Target
+// ═══════════════════════════════════════════════════════════════
+function renderTarget() {
+  if (!STATE.targetRows.length) return;
+  const rows = STATE.targetRows;
+  const headers = Object.keys(rows[0]);
+  // نشوف لو في عمود Target
+  const hasTarget = headers.some(h=>String(h).includes('Target')||String(h).includes('هدف'));
+  if (!hasTarget) return;
+
+  const monthly = {};
+  rows.forEach(r => {
+    const vals = Object.values(r);
+    const dateRaw = String(vals[0]||'').trim();
+    if (!dateRaw || dateRaw.toLowerCase().includes('grand')) return;
+    let date = null;
+    if (dateRaw.match(/^\d{2}\/\d{2}\/\d{4}/)) { const[d,m,y]=dateRaw.split('/'); date=new Date(+y,+m-1,+d); }
+    else if (dateRaw.match(/^\d{4}-\d{2}-\d{2}/)) date=new Date(dateRaw.slice(0,10));
+    if (!date) return;
+    const key = date.getMonth();
+    if (!monthly[key]) monthly[key] = { sales:0, target:0 };
+    monthly[key].sales  += parseFloat(String(vals[1]||'0').replace(/,/g,''))||0;
+    monthly[key].target += parseFloat(String(vals[2]||'0').replace(/,/g,''))||0;
+  });
+
+  const mKeys  = Object.keys(monthly).sort((a,b)=>+a-+b);
+  const labels = mKeys.map(k=>MONTHS[+k]);
+  const sales  = mKeys.map(k=>Math.round(monthly[k].sales));
+  const targets = mKeys.map(k=>Math.round(monthly[k].target));
+
+  destroyChart('cTarget');
+  STATE.charts.cTarget = new Chart(document.getElementById('cTarget'), {
+    type:'bar',
+    data:{ labels, datasets:[
+      { label:'مبيعات 2025', data:sales,   backgroundColor:C.ind,  borderRadius:5 },
+      { label:'هدف 2026',    data:targets, backgroundColor:C.saf+'aa', borderRadius:5 },
+    ]},
+    options:{ maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
+      scales:{ y:{ grid:{color:C.line}, ticks:{callback:v=>fmt(v)} } },
+      plugins:{ legend:{position:'top'} }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  أدوات مساعدة
+// ═══════════════════════════════════════════════════════════════
+function destroyChart(id) {
+  if (STATE.charts[id]) { STATE.charts[id].destroy(); delete STATE.charts[id]; }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  تهيئة Chart.js
+// ═══════════════════════════════════════════════════════════════
+Chart.defaults.font.family = "'Tajawal', sans-serif";
+Chart.defaults.color       = '#241c16';
+Chart.defaults.plugins.legend.rtl = true;
+Chart.defaults.plugins.tooltip.rtl = true;
+
+// ═══════════════════════════════════════════════════════════════
+//  بدء التشغيل
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load', initDashboard);
+</script>
+</body>
+</html>
