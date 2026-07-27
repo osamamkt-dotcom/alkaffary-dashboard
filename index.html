@@ -427,27 +427,40 @@ async function initDashboard() {
 
   // شيتات الإعلانات
   const adSheets = [
-    { key:'snap', name:'سناب شات', gid:GID.SNAP,   spendCol:1 },
-    { key:'meta', name:'ميتا',     gid:GID.META,   spendCol:4 },
-    { key:'tiktok',name:'تيك توك', gid:GID.TIKTOK, spendCol:1 },
-    { key:'google',name:'جوجل',    gid:GID.GOOGLE, spendCol:1 },
+    { key:'snap',   name:'سناب شات', gid:GID.SNAP,   dateCol:3, spendCol:5, usd:true  },
+    { key:'meta',   name:'ميتا',     gid:GID.META,   dateCol:0, spendCol:4, usd:false },
+    { key:'tiktok', name:'تيك توك',  gid:GID.TIKTOK, dateCol:0, spendCol:1, usd:false },
+    { key:'google', name:'جوجل',     gid:GID.GOOGLE, dateCol:0, spendCol:1, usd:false },
   ];
   STATE.adSpend = {};
   adSheets.forEach(ad => {
     setSource(ad.key,'loading');
     fetchCSV(csvUrl(ad.gid)).then(rows => {
+      if (!rows || !rows.length) { setSource(ad.key,'err'); return; }
+
+      // ─ كشف تلقائي للأعمدة من الهيدر ─
+      const hdrs = Object.keys(rows[0]).map(h => h.toLowerCase().trim());
+      let dIdx = hdrs.findIndex(h => h==='date' || h==='date_actual');
+      let sIdx = hdrs.findIndex(h => h==='spend' || h==='cost' || h==='amount spent');
+      if (dIdx === -1) dIdx = 3; // fallback: column D
+      if (sIdx === -1) sIdx = 5; // fallback: column F
+
+      // ─ تجميع الصرف اليومي من كل الحملات ─
       const daily = {};
       rows.forEach(r => {
         const vals = Object.values(r);
-        const dateRaw = String(vals[0]||'').trim();
+        const dateRaw = String(vals[dIdx]||'').trim();
         if (!dateRaw) return;
         let date = null;
         if (dateRaw.match(/^\d{1,2}\/\d{1,2}\/\d{4}/)) {
-          const [m,d,y] = dateRaw.split('/'); date = new Date(+y,+m-1,+d);
+          const[m,d,y]=dateRaw.split('/'); date=new Date(+y,+m-1,+d);
+        } else if (dateRaw.match(/^\d{4}-\d{2}-\d{2}/)) {
+          date = new Date(dateRaw.slice(0,10));
         }
-        if (!date) return;
+        if (!date || isNaN(date)) return;
         const key = date.toISOString().slice(0,10);
-        const spend = parseFloat(String(vals[ad.spendCol]||'0').replace(/[$,]/g,''))||0;
+        const rawSpend = parseFloat(String(vals[sIdx]||'0').replace(/[$,]/g,''))||0;
+        const spend = ad.usd ? rawSpend * 3.75 : rawSpend; // USD→SAR for Snap
         daily[key] = (daily[key]||0) + spend;
       });
       STATE.adSpend[ad.name] = daily;
