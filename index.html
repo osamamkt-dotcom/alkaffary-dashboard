@@ -259,10 +259,11 @@ const GID = {
   SALLA_ORDERS: 90936230,
   SALA_TOTAL:   773909236,
   CATEGORY:     879985393,
-  SNAP:         1237220328,
-  META:         390605355,
-  TIKTOK:       183328477,
-  GOOGLE:       327810522,
+  SNAP:         649929118,
+  META:         1176504129,
+  TIKTOK:       340593957,
+  GOOGLE:       899893529,
+  TARGET:       504714953,
 };
 const csvUrl = gid => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
 
@@ -426,7 +427,7 @@ async function initDashboard() {
 
   // شيتات الإعلانات
   const adSheets = [
-    { key:'snap', name:'سناب شات', gid:GID.SNAP,   spendCol:5 },
+    { key:'snap', name:'سناب شات', gid:GID.SNAP,   spendCol:1 },
     { key:'meta', name:'ميتا',     gid:GID.META,   spendCol:4 },
     { key:'tiktok',name:'تيك توك', gid:GID.TIKTOK, spendCol:1 },
     { key:'google',name:'جوجل',    gid:GID.GOOGLE, spendCol:1 },
@@ -455,15 +456,15 @@ async function initDashboard() {
     }).catch(() => setSource(ad.key,'err'));
   });
 
-  // Target sheet
+  // Target sheet — GID مخصص
   setSource('target','loading');
-  fetchCSV(csvUrl(GID.SALA_TOTAL)).then(rows => {
-    // نكشف إذا كان ده شيت التارجت (فيه "Target For")
-    const headers = Object.keys(rows[0]||{}).join(' ');
-    if (headers.includes('Target') || headers.includes('هدف')) {
+  fetchCSV(csvUrl(GID.TARGET)).then(rows => {
+    if (rows && rows.length > 1) {
       STATE.targetRows = rows;
       setSource('target','ok');
       renderTarget();
+    } else {
+      setSource('target','err');
     }
   }).catch(() => setSource('target','err'));
 
