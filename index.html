@@ -562,9 +562,18 @@ function onDateChange() {
 
 function applyFilterAndRender() {
   const f = STATE.dateFrom, t = STATE.dateTo;
-  STATE.filtered = f && t
-    ? STATE.orders.filter(o=>o.date&&o.date>=f&&o.date<=t)
-    : [...STATE.orders];
+  // مقارنة على مستوى اليوم بدون milliseconds
+  if (f && t) {
+    const fD = new Date(f.getFullYear(), f.getMonth(), f.getDate());
+    const tD = new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59, 999);
+    STATE.filtered = STATE.orders.filter(o => {
+      if (!o.date) return false;
+      const oD = new Date(o.date.getFullYear(), o.date.getMonth(), o.date.getDate());
+      return oD >= fD && oD <= tD;
+    });
+  } else {
+    STATE.filtered = [...STATE.orders];
+  }
 
   const n = STATE.filtered.length;
   document.getElementById('kpiPeriod').textContent = n + ' طلب في الفترة';
@@ -577,10 +586,12 @@ function applyFilterAndRender() {
       const t = new Date(); 
       return o.date.getFullYear()===t.getFullYear() && o.date.getMonth()===t.getMonth() && o.date.getDate()===t.getDate();
     });
-    document.getElementById('debugInfo').textContent = 
-      'أحدث طلب في البيانات: ' + (latest ? localISO(latest) : '—') + 
-      ' | إجمالي البيانات: ' + STATE.orders.length +
-      ' | طلبات اليوم في الداتا: ' + todayOrders.length;
+    const today = new Date();
+    const todayStr = localISO(today);
+    document.getElementById('debugInfo').innerHTML = 
+      '📅 أحدث طلب: <b>' + (latest ? localISO(latest) : '—') + '</b>' +
+      ' &nbsp;|&nbsp; 📦 إجمالي البيانات: <b>' + STATE.orders.length + '</b>' +
+      ' &nbsp;|&nbsp; 🕐 طلبات اليوم (' + todayStr + '): <b style="color:' + (todayOrders.length>0?'#2f6b5e':'#b23a2e') + '">' + todayOrders.length + '</b>';
   }
 
   renderKPIs();
