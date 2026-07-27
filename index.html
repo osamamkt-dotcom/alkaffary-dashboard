@@ -349,7 +349,7 @@ function parseOrder(row, cols) {
   if (dateRaw) {
     // أشكال: "2026-06-23 7:18" أو "2026-06-23" أو "4/1/2026"
     if (dateRaw.match(/^\d{4}-\d{2}-\d{2}/)) {
-      date = new Date(dateRaw.substring(0,10));
+      const p=dateRaw.substring(0,10).split('-'); date=new Date(+p[0],+p[1]-1,+p[2]);
     } else if (dateRaw.match(/^\d{1,2}\/\d{1,2}\/\d{4}/)) {
       const [m,d,y] = dateRaw.split('/');
       date = new Date(+y, +m-1, +d);
@@ -543,6 +543,8 @@ function qClick(i) {
 }
 
 function applyRange(f, t) {
+  if(f) { f = new Date(f.getFullYear(), f.getMonth(), f.getDate(), 0, 0, 0); }
+  if(t) { t = new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59); }
   if(f) document.getElementById('dFrom').value = localISO(f);
   if(t) document.getElementById('dTo').value   = localISO(t);
   STATE.dateFrom = f; STATE.dateTo = t;
