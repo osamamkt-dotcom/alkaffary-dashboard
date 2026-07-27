@@ -273,6 +273,7 @@ const csvUrl = gid => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const C = { ind:'#23314f', ind2:'#33476e', mad:'#b23a2e', saf:'#c8972f', teal:'#2f6b5e', line:'#e0d5c0', muted:'#8a7d68' };
 const fmt = n => Math.round(n).toLocaleString('en-US');
+const localISO = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pct = (a,t) => t>0 ? ((a/t)*100).toFixed(1)+'%' : '—';
 
 const UTM_MAP = {
@@ -504,8 +505,8 @@ function setDefaultRange() {
   if (!STATE.orders.length) return;
   const dates = STATE.orders.map(o=>o.date).filter(Boolean).sort((a,b)=>a-b);
   const from = dates[0], to = dates[dates.length-1];
-  document.getElementById('dFrom').value = from.toISOString().slice(0,10);
-  document.getElementById('dTo').value   = to.toISOString().slice(0,10);
+  document.getElementById('dFrom').value = localISO(from);
+  document.getElementById('dTo').value   = localISO(to);
   STATE.dateFrom = from; STATE.dateTo = to;
   // تنشيط زر "الكل"
   setTimeout(()=>{ const b=document.querySelector('.qbtn'); if(b)b.classList.add('on'); },200);
@@ -516,7 +517,12 @@ function buildQuickBtns() {
   const dates = STATE.orders.map(o=>o.date).filter(Boolean);
   const years  = [...new Set(dates.map(d=>d.getFullYear()))].sort();
   const btns = [
-    { l:'الكل',    fn:()=>applyRange(null,null) },
+    { l:'اليوم', fn:()=>{ const t=new Date(); applyRange(t,t); }},
+  { l:'الكل', fn:()=>{
+    const dates = STATE.orders.map(o=>o.date).filter(Boolean).sort((a,b)=>a-b);
+    if(dates.length) applyRange(dates[0], dates[dates.length-1]);
+    else applyRange(null,null);
+  }},
     { l:'آخر 30',  fn:()=>{ const t=new Date(),f=new Date(t);f.setDate(t.getDate()-30);applyRange(f,t); }},
     { l:'آخر 90',  fn:()=>{ const t=new Date(),f=new Date(t);f.setDate(t.getDate()-90);applyRange(f,t); }},
     { l:'هذا الشهر', fn:()=>{ const n=new Date();applyRange(new Date(n.getFullYear(),n.getMonth(),1),n); }},
@@ -537,8 +543,8 @@ function qClick(i) {
 }
 
 function applyRange(f, t) {
-  if(f) document.getElementById('dFrom').value = f.toISOString().slice(0,10);
-  if(t) document.getElementById('dTo').value   = t.toISOString().slice(0,10);
+  if(f) document.getElementById('dFrom').value = localISO(f);
+  if(t) document.getElementById('dTo').value   = localISO(t);
   STATE.dateFrom = f; STATE.dateTo = t;
   applyFilterAndRender();
 }
